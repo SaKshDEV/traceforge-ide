@@ -39,6 +39,8 @@ export type TokenKind =
   | 'RightParen'
   | 'LeftBrace'
   | 'RightBrace'
+  | 'LeftBracket'
+  | 'RightBracket'
   | 'Comma'
   | 'Semicolon'
   | 'Colon'

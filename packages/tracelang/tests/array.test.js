@@ -1,0 +1,94 @@
+
+import test from 'node:test'
+import assert from 'node:assert/strict'
+
+import { tokenize, parseTokens, analyze } from '../dist/index.js'
+
+function compile(source) {
+  const lexResult = tokenize(source)
+
+  if (lexResult.errors.length > 0) {
+    return { errors: lexResult.errors }
+  }
+
+  const parseResult = parseTokens(lexResult.tokens)
+
+  if (parseResult.errors.length > 0) {
+    return { errors: parseResult.errors }
+  }
+
+  return analyze(parseResult.program)
+}
+
+test('accepts an array containing numbers', () => {
+  const result = compile(`
+    let numbers = [10, 20, 30];
+    numbers[0];
+  `)
+
+  assert.equal(result.errors.length, 0)
+})
+
+test('accepts an array containing strings', () => {
+  const result = compile(`
+    let names = ["Ram", "Shyam"];
+    names[0];
+  `)
+
+  assert.equal(result.errors.length, 0)
+})
+
+test('accepts an array containing booleans', () => {
+  const result = compile(`
+    let flags = [true, false];
+    flags[0];
+  `)
+
+  assert.equal(result.errors.length, 0)
+})
+
+test('rejects an array with mixed element types', () => {
+  const result = compile(`
+    let values = [10, "hello"];
+  `)
+
+  assert.ok(
+    result.errors.some(error =>
+      error.message.includes('Array elements must have matching types'),
+    ),
+  )
+})
+
+test('rejects a string as an array index', () => {
+  const result = compile(`
+    let numbers = [10, 20];
+    numbers["hello"];
+  `)
+
+  assert.ok(
+    result.errors.some(error =>
+      error.message.includes('Array index must be a number'),
+    ),
+  )
+})
+
+test('rejects indexing a non-array value', () => {
+  const result = compile(`
+    let value = 10;
+    value[0];
+  `)
+
+  assert.ok(
+    result.errors.some(error =>
+      error.message.includes('Cannot index a value'),
+    ),
+  )
+})
+
+test('accepts an empty array', () => {
+  const result = compile(`
+    let values = [];
+  `)
+
+  assert.equal(result.errors.length, 0)
+})

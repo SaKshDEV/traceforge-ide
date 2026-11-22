@@ -36,7 +36,7 @@ export class Parser {
   private current = 0
   private readonly errors: ParseError[] = []
 
-  constructor(private readonly tokens: Token[]) { }
+  constructor(private readonly tokens: Token[]) {}
 
   parse(): ParseResult {
     const statements: Statement[] = []
@@ -103,7 +103,6 @@ export class Parser {
     }
   }
 
-
   private functionDeclaration(): Statement {
     const name = this.consume(
       'Identifier',
@@ -164,7 +163,6 @@ export class Parser {
       body,
     }
   }
-
 
   private returnStatement(keyword: Token): Statement {
     let value: Expression | null = null
@@ -435,15 +433,37 @@ export class Parser {
   private call(): Expression {
     let expression = this.primary()
 
-    while (this.match('LeftParen')) {
-      if (expression.kind !== 'IdentifierExpression') {
-        throw new ParseFailure(
-          'Only named functions can be called.',
-          this.previous(),
-        )
+    while (true) {
+      if (this.match('LeftParen')) {
+        if (expression.kind !== 'IdentifierExpression') {
+          throw new ParseFailure(
+            'Only named functions can be called.',
+            this.previous(),
+          )
+        }
+
+        expression = this.finishCall(expression.name)
+        continue
       }
 
-      expression = this.finishCall(expression.name)
+      if (this.match('LeftBracket')) {
+        const index = this.expression()
+
+        this.consume(
+          'RightBracket',
+          "Expected ']' after array index.",
+        )
+
+        expression = {
+          kind: 'IndexExpression',
+          object: expression,
+          index,
+        }
+
+        continue
+      }
+
+      break
     }
 
     return expression
@@ -488,6 +508,26 @@ export class Parser {
 
     if (this.match('Null')) {
       return { kind: 'LiteralExpression', value: null }
+    }
+
+    if (this.match('LeftBracket')) {
+      const elements: Expression[] = []
+
+      if (!this.check('RightBracket')) {
+        do {
+          elements.push(this.expression())
+        } while (this.match('Comma'))
+      }
+
+      this.consume(
+        'RightBracket',
+        "Expected ']' after array elements.",
+      )
+
+      return {
+        kind: 'ArrayExpression',
+        elements,
+      }
     }
 
     if (this.match('Identifier')) {

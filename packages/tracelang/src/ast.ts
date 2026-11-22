@@ -65,6 +65,8 @@ export type Expression =
   | UnaryExpression
   | BinaryExpression
   | CallExpression
+  | ArrayExpression
+  | IndexExpression
 
 export type LiteralExpression = {
   kind: 'LiteralExpression'
@@ -98,4 +100,15 @@ export type CallExpression = {
   kind: 'CallExpression'
   callee: Token
   arguments: Expression[]
+}
+
+export type ArrayExpression = {
+  kind: 'ArrayExpression'
+  elements: Expression[]
+}
+
+export type IndexExpression = {
+  kind: 'IndexExpression'
+  object: Expression
+  index: Expression
 }

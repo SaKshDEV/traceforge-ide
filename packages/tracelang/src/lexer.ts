@@ -83,6 +83,14 @@ export class Lexer {
         this.addToken('RightBrace')
         return
 
+      case '[':
+        this.addToken('LeftBracket')
+        return
+
+      case ']':
+        this.addToken('RightBracket')
+        return
+
       case ',':
         this.addToken('Comma')
         return
@@ -157,7 +165,6 @@ export class Lexer {
 
       case '/':
         if (this.match('/')) {
-          
           while (this.peek() !== '\n' && !this.isAtEnd()) {
             this.advance()
           }

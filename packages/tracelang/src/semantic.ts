@@ -31,6 +31,11 @@ type ValueType =
   | 'null'
   | 'void'
   | 'unknown'
+  | 'number[]'
+  | 'string[]'
+  | 'boolean[]'
+  | 'null[]'
+  | 'unknown[]'
 
 type VariableInfo = {
   token: Token
@@ -138,6 +143,7 @@ export class SemanticAnalyzer {
     return undefined
   }
 
+
   private getKnownExpressionType(expression: Expression): ValueType {
     switch (expression.kind) {
       case 'LiteralExpression':
@@ -156,6 +162,12 @@ export class SemanticAnalyzer {
 
       case 'CallExpression':
         return this.functions.get(expression.callee.lexeme)?.returnType ?? 'unknown'
+
+      case 'ArrayExpression':
+        return 'unknown'
+
+      case 'IndexExpression':
+        return 'unknown'
 
       case 'BinaryExpression': {
         const operator = expression.operator.kind
@@ -201,6 +213,7 @@ export class SemanticAnalyzer {
       }
     }
   }
+
 
   private getParameterType(typeAnnotation: Token | null): ValueType {
     if (typeAnnotation === null) {
@@ -537,6 +550,95 @@ export class SemanticAnalyzer {
         return variable.type
       }
 
+      case 'ArrayExpression': {
+        if (expression.elements.length === 0) {
+          return 'unknown[]'
+        }
+
+        const elementTypes = expression.elements.map(
+          element => this.inferExpressionType(element),
+        )
+
+        const firstType = elementTypes[0] ?? 'unknown'
+        let hasMismatch = false
+        let hasUnknown = false
+
+        for (let i = 0; i < elementTypes.length; i++) {
+          const currentType = elementTypes[i]
+
+          if (!currentType || currentType === 'unknown') {
+            hasUnknown = true
+            continue
+          }
+
+          if (firstType !== 'unknown' && currentType !== firstType) {
+            hasMismatch = true
+
+            this.addError(
+              `Array elements must have matching types, but got '${firstType}' and '${currentType}'.`,
+              this.getExpressionToken(expression.elements[i]!),
+            )
+          }
+        }
+
+        if (hasMismatch || hasUnknown || firstType === 'unknown') {
+          return 'unknown[]'
+        }
+
+        switch (firstType) {
+          case 'number':
+            return 'number[]'
+          case 'string':
+            return 'string[]'
+          case 'boolean':
+            return 'boolean[]'
+          case 'null':
+            return 'null[]'
+          default:
+            return 'unknown[]'
+        }
+      }
+
+      case 'IndexExpression': {
+        const objectType = this.inferExpressionType(expression.object)
+        const indexType = this.inferExpressionType(expression.index)
+
+        if (indexType !== 'number' && indexType !== 'unknown') {
+          this.addError(
+            'Array index must be a number.',
+            this.getExpressionToken(expression.index),
+          )
+        }
+
+        switch (objectType) {
+          case 'number[]':
+            return 'number'
+
+          case 'string[]':
+            return 'string'
+
+          case 'boolean[]':
+            return 'boolean'
+
+          case 'null[]':
+            return 'null'
+
+          case 'unknown[]':
+            return 'unknown'
+
+          default:
+            if (objectType !== 'unknown') {
+              this.addError(
+                `Cannot index a value of type '${objectType}'.`,
+                this.getExpressionToken(expression.object),
+              )
+            }
+
+            return 'unknown'
+        }
+      }
+
+
       case 'GroupingExpression':
         return this.inferExpressionType(expression.expression)
 
@@ -773,6 +875,7 @@ export class SemanticAnalyzer {
     return 'unknown'
   }
 
+
   private getExpressionToken(expression: Expression): Token {
     switch (expression.kind) {
       case 'LiteralExpression':
@@ -798,8 +901,25 @@ export class SemanticAnalyzer {
 
       case 'CallExpression':
         return expression.callee
+
+      case 'ArrayExpression':
+        if (expression.elements.length > 0) {
+          return this.getExpressionToken(expression.elements[0]!)
+        }
+
+        return {
+          kind: 'EOF',
+          lexeme: '',
+          literal: null,
+          line: 1,
+          column: 1,
+        }
+
+      case 'IndexExpression':
+        return this.getExpressionToken(expression.object)
     }
   }
+
 
   private getLiteralType(
     value: string | number | boolean | null,
