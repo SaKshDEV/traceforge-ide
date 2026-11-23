@@ -18,6 +18,7 @@ export type VariableDeclaration = {
   kind: 'VariableDeclaration'
   declarationKind: 'Let' | 'Const'
   name: Token
+  typeAnnotation: Token | null
   initializer: Expression | null
 }
 

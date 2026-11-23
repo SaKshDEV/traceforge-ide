@@ -183,37 +183,60 @@ export class Parser {
     }
   }
 
-  private variableDeclaration(keyword: Token): Statement {
-    const name = this.consume(
+  
+private variableDeclaration(keyword: Token): Statement {
+  const name = this.consume(
+    'Identifier',
+    'Expected a variable name after declaration keyword.',
+  )
+
+  let typeAnnotation: Token | null = null
+
+  if (this.match('Colon')) {
+    typeAnnotation = this.consume(
       'Identifier',
-      'Expected a variable name after declaration keyword.',
+      'Expected a type name after ":".',
     )
 
-    let initializer: Expression | null = null
-
-    if (this.match('Equal')) {
-      initializer = this.expression()
-    }
-
-    if (keyword.kind === 'Const' && initializer === null) {
-      throw new ParseFailure(
-        'A constant declaration must have an initializer.',
-        name,
+    if (this.match('LeftBracket')) {
+      this.consume(
+        'RightBracket',
+        "Expected ']' after array type.",
       )
-    }
 
-    this.consume(
-      'Semicolon',
-      "Expected ';' after variable declaration.",
-    )
-
-    return {
-      kind: 'VariableDeclaration',
-      declarationKind: keyword.kind === 'Const' ? 'Const' : 'Let',
-      name,
-      initializer,
+      typeAnnotation = {
+        ...typeAnnotation,
+        lexeme: `${typeAnnotation.lexeme}[]`,
+      }
     }
   }
+
+  let initializer: Expression | null = null
+
+  if (this.match('Equal')) {
+    initializer = this.expression()
+  }
+
+  if (keyword.kind === 'Const' && initializer === null) {
+    throw new ParseFailure(
+      'A constant declaration must have an initializer.',
+      name,
+    )
+  }
+
+  this.consume(
+    'Semicolon',
+    "Expected ';' after variable declaration.",
+  )
+
+  return {
+    kind: 'VariableDeclaration',
+    declarationKind: keyword.kind === 'Const' ? 'Const' : 'Let',
+    name,
+    typeAnnotation,
+    initializer,
+  }
+}
 
   private expressionStatement(): Statement {
     const expression = this.expression()
