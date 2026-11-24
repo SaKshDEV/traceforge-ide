@@ -249,8 +249,43 @@ export class SemanticAnalyzer {
     }
   }
 
-  private getParameterType(typeAnnotation: Token | null): ValueType {
-    if (typeAnnotation === null) {
+ private getParameterType(typeAnnotation: Token | null): ValueType {
+  if (typeAnnotation === null) {
+    return 'unknown'
+  }
+
+  switch (typeAnnotation.lexeme) {
+    case 'number':
+      return 'number'
+
+    case 'string':
+      return 'string'
+
+    case 'boolean':
+      return 'boolean'
+
+    case 'number[]':
+      return 'number[]'
+
+    case 'string[]':
+      return 'string[]'
+
+    case 'boolean[]':
+      return 'boolean[]'
+
+    case 'null[]':
+      return 'null[]'
+
+    default:
+      this.addError(
+        `Unknown parameter type '${typeAnnotation.lexeme}'. Expected number, string, or boolean.`,
+        typeAnnotation,
+      )
+      return 'unknown'
+  }
+}
+  private getReturnType(typeAnnotation: Token | null): ValueType {
+    if (typeAnnotation === null){ 
       return 'unknown'
     }
 
@@ -263,31 +298,22 @@ export class SemanticAnalyzer {
 
       case 'boolean':
         return 'boolean'
+      
+      case 'number[]':
+        return 'number[]'
+        
+      case 'string[]':
+        return 'string[]'
+      
+      case 'boolean[]':
+        return 'boolean[]'
+        
+      case 'null[]':
+        return 'null[]'  
 
       default:
         this.addError(
-          `Unknown parameter type '${typeAnnotation.lexeme}'. Expected number, string, or boolean.`,
-          typeAnnotation,
-        )
-        return 'unknown'
-    }
-  }
-  private getReturnType(typeAnnotation: Token | null): ValueType {
-    if (typeAnnotation === null) return 'unknown'
-
-    switch (typeAnnotation.lexeme) {
-      case 'number':
-        return 'number'
-
-      case 'string':
-        return 'string'
-
-      case 'boolean':
-        return 'boolean'
-
-      default:
-        this.addError(
-          `Unknown return type '${typeAnnotation.lexeme}'. Expected number, string, or boolean.`,
+          `Unknown return type '${typeAnnotation.lexeme}'. Expected number, string, boolean, or an array type`,
           typeAnnotation,
         )
         return 'unknown'
@@ -499,6 +525,7 @@ export class SemanticAnalyzer {
       if (
         declaredReturnType !== 'unknown' &&
         inferredReturnType !== 'unknown' &&
+        inferredReturnType !== 'unknown[]' &&
         declaredReturnType !== inferredReturnType
       ) {
         this.addError(

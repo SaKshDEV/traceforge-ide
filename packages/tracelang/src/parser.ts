@@ -102,6 +102,24 @@ export class Parser {
       return null
     }
   }
+   
+  private parseTypeAnnotation(message:string): Token {
+    let typeAnnotation = this.consume(
+      'Identifier',
+       message,
+    )
+    if(this.match('LeftBracket')) {
+      this.consume(
+        'RightBracket',
+        "Expected ']' after array type",
+      )
+      typeAnnotation ={
+        ...typeAnnotation,
+        lexeme: `${typeAnnotation.lexeme}[]`,
+      }
+    }
+    return typeAnnotation
+  }
 
   private functionDeclaration(): Statement {
     const name = this.consume(
@@ -126,9 +144,8 @@ export class Parser {
         let typeAnnotation: Token | null = null
 
         if (this.match('Colon')) {
-          typeAnnotation = this.consume(
-            'Identifier',
-            'Expected a type name after ":".',
+          typeAnnotation = this.parseTypeAnnotation(
+            'Expected a parameter type after ":".',
           )
         }
 
@@ -147,8 +164,7 @@ export class Parser {
     let returnTypeAnnotation: Token | null = null
 
     if (this.match('Colon')) {
-      returnTypeAnnotation = this.consume(
-        'Identifier',
+      returnTypeAnnotation = this.parseTypeAnnotation(
         'Expected a return type after ":".',
       )
     }
