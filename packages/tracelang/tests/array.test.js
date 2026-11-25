@@ -92,3 +92,15 @@ test('accepts an empty array', () => {
 
   assert.equal(result.errors.length, 0)
 })
+test('infers the correct type when indexing a number array', () => {
+  const result = compile(`
+    let numbers = [10, 20, 30];
+    let value: string = numbers[0];
+  `)
+
+  assert.ok(
+    result.errors.some(error =>
+      error.message.includes('initializer has type'),
+    ),
+  )
+})
