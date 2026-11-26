@@ -104,3 +104,40 @@ test('infers the correct type when indexing a number array', () => {
     ),
   )
 })
+test('accepts a nested array containing numbers', () => {
+  const result = compile(`
+    let matrix = [[1, 2], [3, 4]];
+    matrix[0][1];
+  `)
+
+  assert.equal(result.errors.length, 0)
+})
+test('infers nested number arrays correctly', () => {
+  const result = compile(`
+    let matrix = [[1, 2], [3, 4]];
+    let value: number = matrix[0][1];
+  `)
+
+  assert.equal(result.errors.length, 0)
+})
+
+test('accepts nested arrays with matching element types', () => {
+  const result = compile(`
+    let matrix = [[1, 2], [3, 4]];
+    matrix[1][0];
+  `)
+
+  assert.equal(result.errors.length, 0)
+})
+
+test('rejects mismatched nested array element types', () => {
+  const result = compile(`
+    let matrix = [[1, 2], ["hello", "world"]];
+  `)
+
+  assert.ok(
+    result.errors.some(error =>
+      error.message.includes('matching types'),
+    ),
+  )
+})

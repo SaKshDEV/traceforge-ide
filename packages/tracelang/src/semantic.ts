@@ -36,6 +36,11 @@ type ValueType =
   | 'boolean[]'
   | 'null[]'
   | 'unknown[]'
+  | 'number[][]'
+  | 'string[][]'
+  | 'boolean[][]'
+  | 'null[][]'
+  | 'unknown[][]'
 
 type VariableInfo = {
   token: Token
@@ -249,43 +254,8 @@ export class SemanticAnalyzer {
     }
   }
 
- private getParameterType(typeAnnotation: Token | null): ValueType {
-  if (typeAnnotation === null) {
-    return 'unknown'
-  }
-
-  switch (typeAnnotation.lexeme) {
-    case 'number':
-      return 'number'
-
-    case 'string':
-      return 'string'
-
-    case 'boolean':
-      return 'boolean'
-
-    case 'number[]':
-      return 'number[]'
-
-    case 'string[]':
-      return 'string[]'
-
-    case 'boolean[]':
-      return 'boolean[]'
-
-    case 'null[]':
-      return 'null[]'
-
-    default:
-      this.addError(
-        `Unknown parameter type '${typeAnnotation.lexeme}'. Expected number, string, or boolean.`,
-        typeAnnotation,
-      )
-      return 'unknown'
-  }
-}
-  private getReturnType(typeAnnotation: Token | null): ValueType {
-    if (typeAnnotation === null){ 
+  private getParameterType(typeAnnotation: Token | null): ValueType {
+    if (typeAnnotation === null) {
       return 'unknown'
     }
 
@@ -298,18 +268,53 @@ export class SemanticAnalyzer {
 
       case 'boolean':
         return 'boolean'
-      
+
       case 'number[]':
         return 'number[]'
-        
+
       case 'string[]':
         return 'string[]'
-      
+
       case 'boolean[]':
         return 'boolean[]'
-        
+
       case 'null[]':
-        return 'null[]'  
+        return 'null[]'
+
+      default:
+        this.addError(
+          `Unknown parameter type '${typeAnnotation.lexeme}'. Expected number, string, or boolean.`,
+          typeAnnotation,
+        )
+        return 'unknown'
+    }
+  }
+  private getReturnType(typeAnnotation: Token | null): ValueType {
+    if (typeAnnotation === null) {
+      return 'unknown'
+    }
+
+    switch (typeAnnotation.lexeme) {
+      case 'number':
+        return 'number'
+
+      case 'string':
+        return 'string'
+
+      case 'boolean':
+        return 'boolean'
+
+      case 'number[]':
+        return 'number[]'
+
+      case 'string[]':
+        return 'string[]'
+
+      case 'boolean[]':
+        return 'boolean[]'
+
+      case 'null[]':
+        return 'null[]'
 
       default:
         this.addError(
@@ -575,44 +580,44 @@ export class SemanticAnalyzer {
   }
 
   private analyzeVariableDeclaration(
-  declaration: Extract<Statement, { kind: 'VariableDeclaration' }>,
-): void {
-  const inferredType =
-    declaration.initializer === null
-      ? 'unknown'
-      : this.inferExpressionType(declaration.initializer)
+    declaration: Extract<Statement, { kind: 'VariableDeclaration' }>,
+  ): void {
+    const inferredType =
+      declaration.initializer === null
+        ? 'unknown'
+        : this.inferExpressionType(declaration.initializer)
 
-  const declaredType = this.getVariableType(
-    declaration.typeAnnotation,
-  )
+    const declaredType = this.getVariableType(
+      declaration.typeAnnotation,
+    )
 
-  let finalType = inferredType
+    let finalType = inferredType
 
-  if (declaration.typeAnnotation !== null) {
-    finalType = declaredType
+    if (declaration.typeAnnotation !== null) {
+      finalType = declaredType
 
-    if (
-      declaredType !== 'unknown' &&
-      inferredType !== 'unknown' &&
-      inferredType !== declaredType &&
-      !(
-        declaredType.endsWith('[]') &&
-        inferredType === 'unknown[]'
-      )
-    ) {
-      this.addError(
-        `Variable '${declaration.name.lexeme}' is declared as '${declaredType}' but its initializer has type '${inferredType}'.`,
-        declaration.name,
-      )
+      if (
+        declaredType !== 'unknown' &&
+        inferredType !== 'unknown' &&
+        inferredType !== declaredType &&
+        !(
+          declaredType.endsWith('[]') &&
+          inferredType === 'unknown[]'
+        )
+      ) {
+        this.addError(
+          `Variable '${declaration.name.lexeme}' is declared as '${declaredType}' but its initializer has type '${inferredType}'.`,
+          declaration.name,
+        )
+      }
     }
-  }
 
-  this.declareVariable(
-    declaration.name.lexeme,
-    declaration.name,
-    finalType,
-  )
-}
+    this.declareVariable(
+      declaration.name.lexeme,
+      declaration.name,
+      finalType,
+    )
+  }
 
   private inferExpressionType(expression: Expression): ValueType {
     switch (expression.kind) {
@@ -680,6 +685,16 @@ export class SemanticAnalyzer {
             return 'boolean[]'
           case 'null':
             return 'null[]'
+          case 'number[]':
+            return 'number[][]'
+          case 'string[]':
+            return 'string[][]'
+          case 'boolean[]':
+            return 'boolean[][]'
+          case 'null[]':
+            return 'null[][]'
+          case 'unknown[]':
+            return 'unknown[][]'
           default:
             return 'unknown[]'
         }
@@ -711,6 +726,21 @@ export class SemanticAnalyzer {
 
           case 'unknown[]':
             return 'unknown'
+
+          case 'number[][]':
+            return 'number[]'
+
+          case 'string[][]':
+            return 'string[]'
+
+          case 'boolean[][]':
+            return 'boolean[]'
+
+          case 'null[][]':
+            return 'null[]'
+
+          case 'unknown[][]':
+            return 'unknown[]'
 
           default:
             if (objectType !== 'unknown') {
