@@ -141,3 +141,38 @@ test('rejects mismatched nested array element types', () => {
     ),
   )
 })
+test('accepts nested number array type annotations', () => {
+  const result = compile(`
+    let matrix: number[][] = [[1, 2], [3, 4]];
+    let value: number = matrix[0][1];
+  `)
+
+
+  assert.equal(result.errors.length, 0)
+})
+
+test('accepts nested array parameter types', () => {
+  const result = compile(`
+  fn getFirst(matrix: number[][]): number {
+    return matrix[0][0];
+  }
+
+  let value: number = getFirst([[1, 2], [3, 4]]);
+`)
+
+
+assert.equal(result.errors.length, 0)
+})
+
+test('accepts nested array return types', () => {
+  const result = compile(`
+  fn getMatrix(): number[][] {
+    return [[1, 2], [3, 4]];
+  }
+
+  let matrix: number[][] = getMatrix();
+`)
+
+
+assert.equal(result.errors.length, 0)
+})

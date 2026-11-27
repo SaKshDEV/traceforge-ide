@@ -245,6 +245,18 @@ export class SemanticAnalyzer {
       case 'null[]':
         return 'null[]'
 
+      case 'number[][]':
+        return 'number[][]'
+
+      case 'string[][]':
+        return 'string[][]'
+
+      case 'boolean[][]':
+        return 'boolean[][]'
+
+      case 'null[][]':
+        return 'null[][]'
+
       default:
         this.addError(
           `Unknown variable type '${typeAnnotation.lexeme}'. Expected number, string, boolean, or an array type.`,
@@ -281,6 +293,18 @@ export class SemanticAnalyzer {
       case 'null[]':
         return 'null[]'
 
+      case 'number[][]':
+        return 'number[][]'
+
+      case 'string[][]':
+        return 'string[][]'
+
+      case 'boolean[][]':
+        return 'boolean[][]'
+
+      case 'null[][]':
+        return 'null[][]'
+
       default:
         this.addError(
           `Unknown parameter type '${typeAnnotation.lexeme}'. Expected number, string, or boolean.`,
@@ -315,6 +339,18 @@ export class SemanticAnalyzer {
 
       case 'null[]':
         return 'null[]'
+
+      case 'number[][]':
+        return 'number[][]'
+
+      case 'string[][]':
+        return 'string[][]'
+
+      case 'boolean[][]':
+        return 'boolean[][]'
+
+      case 'null[][]':
+        return 'null[][]'
 
       default:
         this.addError(
