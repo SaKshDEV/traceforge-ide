@@ -68,6 +68,7 @@ export type Expression =
   | CallExpression
   | ArrayExpression
   | IndexExpression
+  | ArrayAssignmentExpression
 
 export type LiteralExpression = {
   kind: 'LiteralExpression'
@@ -112,4 +113,10 @@ export type IndexExpression = {
   kind: 'IndexExpression'
   object: Expression
   index: Expression
+}
+export type ArrayAssignmentExpression = {
+  kind: 'ArrayAssignmentExpression'
+  object: Expression
+  index: Expression
+  value: Expression
 }

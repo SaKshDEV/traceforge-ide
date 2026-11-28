@@ -125,3 +125,43 @@ test('reports a missing closing parenthesis', () => {
     "Expected ')' after expression.",
   )
 })
+
+test('parses array element assignment', () => {
+  const result = parse('numbers[0] = 100;')
+
+  assert.deepEqual(result.errors, [])
+
+  const statement = result.program.statements[0]
+  const expression = statement.expression
+
+  assert.equal(statement.kind, 'ExpressionStatement')
+  assert.equal(expression.kind, 'ArrayAssignmentExpression')
+  assert.equal(expression.object.kind, 'IdentifierExpression')
+  assert.equal(expression.object.name.lexeme, 'numbers')
+  assert.equal(expression.index.value, 0)
+  assert.equal(expression.value.value, 100)
+})
+
+test('parses nested array element assignment', () => {
+  const result = parse('matrix[0][1] = 99;')
+
+  assert.deepEqual(result.errors, [])
+
+  const statement = result.program.statements[0]
+  const expression = statement.expression
+
+  assert.equal(expression.kind, 'ArrayAssignmentExpression')
+  assert.equal(expression.object.kind, 'IndexExpression')
+  assert.equal(expression.index.value, 1)
+  assert.equal(expression.value.value, 99)
+})
+
+test('rejects invalid assignment targets', () => {
+  const result = parse('10 = 20;')
+
+  assert.equal(result.errors.length, 1)
+  assert.equal(
+    result.errors[0].message,
+    'Invalid assignment target.',
+  )
+})

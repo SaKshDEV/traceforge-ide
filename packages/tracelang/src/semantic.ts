@@ -154,6 +154,9 @@ export class SemanticAnalyzer {
       case 'LiteralExpression':
         return this.getLiteralType(expression.value)
 
+      case 'ArrayAssignmentExpression':
+        return this.getKnownExpressionType(expression.value)
+
       case 'IdentifierExpression':
         return this.resolveVariable(expression.name.lexeme)?.type ?? 'unknown'
 
@@ -789,6 +792,40 @@ export class SemanticAnalyzer {
             return 'unknown'
         }
       }
+      case 'ArrayAssignmentExpression': {
+        const objectType = this.inferExpressionType(expression.object)
+        const indexType = this.inferExpressionType(expression.index)
+        const valueType = this.inferExpressionType(expression.value)
+
+        if (indexType !== 'number' && indexType !== 'unknown') {
+          this.addError(
+            'Array index must be a number.',
+            this.getExpressionToken(expression.index),
+          )
+        }
+
+        if (objectType.endsWith('[]')) {
+          const expectedType = objectType.slice(0, -2)
+
+          if (
+            expectedType !== 'unknown' &&
+            valueType !== 'unknown' &&
+            expectedType !== valueType
+          ) {
+            this.addError(
+              `Cannot assign a value of type '${valueType}' to an array element of type '${expectedType}'.`,
+              this.getExpressionToken(expression.value),
+            )
+          }
+        } else if (objectType !== 'unknown') {
+          this.addError(
+            `Cannot assign an element to a value of type '${objectType}'.`,
+            this.getExpressionToken(expression.object),
+          )
+        }
+
+        return valueType
+      }
 
 
       case 'GroupingExpression':
@@ -1044,6 +1081,9 @@ export class SemanticAnalyzer {
 
       case 'GroupingExpression':
         return this.getExpressionToken(expression.expression)
+
+      case 'ArrayAssignmentExpression':
+        return this.getExpressionToken(expression.object)
 
       case 'UnaryExpression':
         return expression.operator

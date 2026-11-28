@@ -327,7 +327,29 @@ export class Parser {
   }
 
   private expression(): Expression {
-    return this.logicalOr()
+    const expression = this.logicalOr()
+
+    if (this.match('Equal')) {
+      const equals = this.previous()
+
+      if (expression.kind !== 'IndexExpression') {
+        throw new ParseFailure(
+          'Invalid assignment target.',
+          equals,
+        )
+      }
+
+      const value = this.expression()
+
+      return {
+        kind: 'ArrayAssignmentExpression',
+        object: expression.object,
+        index: expression.index,
+        value,
+      }
+    }
+
+    return expression
   }
 
   private logicalOr(): Expression {

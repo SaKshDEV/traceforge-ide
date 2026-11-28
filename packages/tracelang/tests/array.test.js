@@ -161,7 +161,7 @@ test('accepts nested array parameter types', () => {
 `)
 
 
-assert.equal(result.errors.length, 0)
+  assert.equal(result.errors.length, 0)
 })
 
 test('accepts nested array return types', () => {
@@ -174,5 +174,57 @@ test('accepts nested array return types', () => {
 `)
 
 
-assert.equal(result.errors.length, 0)
+  assert.equal(result.errors.length, 0)
+})
+test('accepts assigning a number to an array element', () => {
+  const result = compile(`
+    let numbers: number[] = [10, 20, 30];
+    numbers[0] = 100;
+  `)
+
+  assert.equal(result.errors.length, 0)
+})
+test('rejects assigning a string to a number array element', () => {
+  const result = compile(`
+    let numbers: number[] = [10, 20, 30];
+    numbers[0] = "hello";
+  `)
+
+  assert.ok(
+    result.errors.some(error =>
+      error.message.includes('Cannot assign a value of type'),
+    ),
+  )
+})
+test('accepts assigning a value to a nested array element', () => {
+  const result = compile(`
+    let matrix: number[][] = [[1, 2], [3, 4]];
+    matrix[0][1] = 99;
+  `)
+
+  assert.equal(result.errors.length, 0)
+})
+test('rejects assigning a string to a nested number array element', () => {
+  const result = compile(`
+    let matrix: number[][] = [[1, 2], [3, 4]];
+    matrix[0][1] = "hello";
+  `)
+
+  assert.ok(
+    result.errors.some(error =>
+      error.message.includes('Cannot assign a value of type'),
+    ),
+  )
+})
+test('rejects assigning an element to a non-array value', () => {
+  const result = compile(`
+    let score = 100;
+    score[0] = 200;
+  `)
+
+  assert.ok(
+    result.errors.some(error =>
+      error.message.includes('Cannot assign an element'),
+    ),
+  )
 })
