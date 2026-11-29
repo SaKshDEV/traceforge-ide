@@ -228,3 +228,37 @@ test('rejects assigning an element to a non-array value', () => {
     ),
   )
 })
+test('accepts accessing array length', () => {
+  const result = compile(`
+    let numbers = [10, 20, 30];
+    let size: number = numbers.length;
+  `)
+
+  assert.equal(result.errors.length, 0)
+})
+
+test('rejects accessing length on a number', () => {
+  const result = compile(`
+    let value = 10;
+    value.length;
+  `)
+
+  assert.ok(
+    result.errors.some(error =>
+      error.message.includes('Cannot access property'),
+    ),
+  )
+})
+
+test('rejects accessing unknown array properties', () => {
+  const result = compile(`
+    let numbers = [10, 20, 30];
+    numbers.size;
+  `)
+
+  assert.ok(
+    result.errors.some(error =>
+      error.message.includes('Unknown property'),
+    ),
+  )
+})

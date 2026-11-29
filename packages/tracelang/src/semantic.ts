@@ -177,6 +177,11 @@ export class SemanticAnalyzer {
       case 'IndexExpression':
         return 'unknown'
 
+      case 'MemberExpression':
+        return expression.property.lexeme === 'length'
+          ? 'number'
+          : 'unknown'
+
       case 'BinaryExpression': {
         const operator = expression.operator.kind
 
@@ -792,6 +797,32 @@ export class SemanticAnalyzer {
             return 'unknown'
         }
       }
+
+      case 'MemberExpression': {
+        const objectType = this.inferExpressionType(expression.object)
+
+        if (expression.property.lexeme === 'length') {
+          if (objectType.endsWith('[]')) {
+            return 'number'
+          }
+
+          if (objectType !== 'unknown') {
+            this.addError(
+              `Cannot access property 'length' on a value of type '${objectType}'.`,
+              expression.property,
+            )
+          }
+
+          return 'unknown'
+        }
+
+        this.addError(
+          `Unknown property '${expression.property.lexeme}'.`,
+          expression.property,
+        )
+
+        return 'unknown'
+      }
       case 'ArrayAssignmentExpression': {
         const objectType = this.inferExpressionType(expression.object)
         const indexType = this.inferExpressionType(expression.index)
@@ -1109,6 +1140,9 @@ export class SemanticAnalyzer {
 
       case 'IndexExpression':
         return this.getExpressionToken(expression.object)
+
+      case 'MemberExpression':
+        return expression.property
     }
   }
 

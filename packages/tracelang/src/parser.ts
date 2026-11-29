@@ -497,6 +497,20 @@ export class Parser {
         expression = this.finishCall(expression.name)
         continue
       }
+      if (this.match('Dot')) {
+        const property = this.consume(
+          'Identifier',
+          'Expected property name after ".".',
+        )
+
+        expression = {
+          kind: 'MemberExpression',
+          object: expression,
+          property,
+        }
+
+        continue
+      }
 
       if (this.match('LeftBracket')) {
         const index = this.expression()

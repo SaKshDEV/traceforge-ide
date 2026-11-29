@@ -69,6 +69,7 @@ export type Expression =
   | ArrayExpression
   | IndexExpression
   | ArrayAssignmentExpression
+  | MemberExpression
 
 export type LiteralExpression = {
   kind: 'LiteralExpression'
@@ -119,4 +120,10 @@ export type ArrayAssignmentExpression = {
   object: Expression
   index: Expression
   value: Expression
+}
+
+export type MemberExpression = {
+  kind: 'MemberExpression'
+  object: Expression
+  property: Token
 }
