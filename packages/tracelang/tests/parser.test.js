@@ -165,3 +165,12 @@ test('rejects invalid assignment targets', () => {
     'Invalid assignment target.',
   )
 })
+test('rejects assigning to array length', () => {
+  const result = parse('numbers.length = 100;')
+
+  assert.equal(result.errors.length, 1)
+  assert.equal(
+    result.errors[0].message,
+    'Invalid assignment target.',
+  )
+})
